@@ -1,4 +1,9 @@
 >> now the same process for TASK-09-REFINEMENT.md as-if mode
+
+> [!CAUTION]
+> This document is incomplete, and sections we have are out of order.  
+> 1, 2, 4, 5, 7, and 3.1 are below but is this anything worthwhile or toxic slop?
+
 # TASK-09: Council of Three Realms Quest Implementation Guide
 
 ## Overview
