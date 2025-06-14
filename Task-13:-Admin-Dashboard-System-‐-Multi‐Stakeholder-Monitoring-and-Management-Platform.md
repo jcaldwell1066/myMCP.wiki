@@ -1048,4 +1048,760 @@ class SystemAdministrator {
     // Immediate containment actions based on incident type
     switch (incident.type) {
       case 'unauthorized_access':
-        await this.blockSuspiciousIPs(incident.source
+        await this.blockSuspiciousIPs(incident.sourceIPs);
+        await this.invalidateCompromisedSessions(incident.affectedSessions);
+        response.containment = true;
+        break;
+        
+      case 'ddos_attack':
+        await this.activateDDoSProtection(incident.targetEndpoints);
+        await this.scaleLoadBalancers(incident.trafficVolume);
+        response.containment = true;
+        break;
+        
+      case 'data_breach':
+        await this.isolateAffectedSystems(incident.affectedSystems);
+        await this.triggerDataBreachProtocol(incident.dataTypes);
+        response.containment = true;
+        break;
+    }
+    
+    // Document response actions
+    response.actions = await this.getIncidentActions(incident.id);
+    response.responseEnd = new Date();
+    
+    return response;
+  }
+}
+
+const SystemAdminPanel: React.FC = () => {
+  const { 
+    infrastructure, 
+    performance, 
+    security, 
+    operations 
+  } = useSystemAdminDashboard();
+  
+  const [selectedTimeframe, setSelectedTimeframe] = useState<'1h' | '24h' | '7d' | '30d'>('24h');
+  const [alertFilter, setAlertFilter] = useState<AlertSeverity>('all');
+  
+  return (
+    <div className="system-admin-panel">
+      <DashboardHeader 
+        title="Infrastructure Guardian"
+        subtitle="System Administration Command Center"
+        actions={[
+          { label: 'Emergency Stop', icon: '🛑', onClick: handleEmergencyStop },
+          { label: 'Maintenance', icon: '🔧', onClick: openMaintenanceModal },
+          { label: 'Incident Response', icon: '🚨', onClick: openIncidentResponse }
+        ]}
+      />
+      
+      <div className="admin-dashboard-grid">
+        <InfrastructureStatusPanel 
+          servers={infrastructure.applicationServers}
+          database={infrastructure.databaseCluster}
+          loadBalancers={infrastructure.loadBalancers}
+        />
+        
+        <PerformanceMetricsPanel 
+          metrics={performance.realTimeMetrics}
+          trends={performance.historicalTrends}
+          timeframe={selectedTimeframe}
+          onTimeframeChange={setSelectedTimeframe}
+        />
+        
+        <SecurityOverviewPanel 
+          threats={security.activeThreats}
+          certificates={security.certificateStatus}
+          accessLogs={security.accessLogs}
+        />
+        
+        <SystemLogsPanel 
+          logs={getSystemLogs()}
+          filterLevel={alertFilter}
+          onFilterChange={setAlertFilter}
+        />
+        
+        <AlertManagementPanel 
+          activeAlerts={getActiveAlerts()}
+          alertHistory={getAlertHistory()}
+          onAcknowledgeAlert={handleAlertAcknowledgment}
+        />
+        
+        <DeploymentStatusPanel 
+          deployments={operations.deploymentPipeline}
+          pendingUpdates={getPendingUpdates()}
+          onDeploy={handleDeployment}
+        />
+        
+        <MaintenanceOperationsPanel 
+          scheduledMaintenance={operations.scheduledMaintenance}
+          emergencyProcedures={getEmergencyProcedures()}
+          onScheduleMaintenance={handleMaintenanceScheduling}
+        />
+        
+        <CapacityPlanningPanel 
+          currentUsage={performance.realTimeMetrics}
+          projections={performance.capacityPlanning}
+          onUpdateCapacity={handleCapacityUpdate}
+        />
+        
+        <BackupRecoveryPanel 
+          backupStatus={operations.backupStatus}
+          recoveryPlan={operations.disasterRecovery}
+          onTestRecovery={handleRecoveryTest}
+        />
+      </div>
+    </div>
+  );
+};
+```
+
+---
+
+## Dashboard Type 5: External Integration Hub
+
+### Third-Party Integrations Command Center
+
+```
+┌─────────────────────────────── EXTERNAL INTEGRATION HUB ──────────────────────────────────┐
+│                                🌐 ECOSYSTEM CONNECTOR 🌐                                   │
+├─────────────────────────────────────────────────────────────────────────────────────────┤
+│  🔗 Integrations: 23 Active    📡 APIs: 47 Endpoints    🔄 Sync: ✅ 99.2%    ⚡ Live    │
+│  🕐 Monitoring: 24/7           📊 Requests: 2.3M/day    🛡️ Auth: ✅ OAuth    📈 Healthy   │
+├─────────────────────────────────────────────────────────────────────────────────────────┤
+│                                                                                           │
+│  ┌─── LEARNING PLATFORMS ───┐  ┌─── DEVELOPMENT TOOLS ───┐  ┌─── COMMUNICATION ───┐     │
+│  │                          │  │                          │  │                     │     │
+│  │ 📚 Educational Systems  │  │ 💻 Developer Integration │  │ 💬 Team Platforms   │     │
+│  │ ──────────────────────── │  │ ──────────────────────── │  │ ─────────────────── │     │
+│  │ Coursera LTI: ✅ Active  │  │ GitHub API: ✅ Connected │  │ Slack Bot: ✅ Online│     │
+│  │ ├─ Students: 1,247      │  │ ├─ Repos: 34 tracked    │  │ ├─ Channels: 12     │     │
+│  │ ├─ Courses: 23 synced   │  │ ├─ PRs: 156 monitored   │  │ ├─ Users: 234       │     │
+│  │ └─ Grades: Real-time    │  │ └─ Issues: 67 linked    │  │ └─ Messages: 1.2K/d │     │
+│  │                          │  │                          │  │                     │     │
+│  │ Canvas LMS: ✅ Active    │  │ GitLab CI/CD: ✅ Live   │  │ Discord Server:     │     │
+│  │ ├─ Enrollment: 892      │  │ ├─ Pipelines: 23 active │  │ ✅ Connected        │     │
+│  │ ├─ Assignments: 45      │  │ ├─ Deployments: 12/day  │  │ ├─ Members: 456     │     │
+│  │ └─ Progress: Bi-sync    │  │ └─ Success: 94.2%       │  │ ├─ Channels: 8      │     │
+│  │                          │  │                          │  │ └─ Events: 15/week  │     │
+│  │ Moodle: 🔄 Syncing      │  │ Jenkins: ✅ Operational │  │                     │     │
+│  │ ├─ Users: 567          │  │ ├─ Jobs: 89 configured  │  │ Microsoft Teams:    │     │
+│  │ ├─ Modules: 34         │  │ ├─ Builds: 234/week    │  │ ✅ Integrated       │     │
+│  │ └─ Sync: Every 15min   │  │ └─ Artifacts: 2.1GB    │  │ ├─ Teams: 23        │     │
+│  │                          │  │                          │  │ ├─ Meetings: 12/wk  │     │
+│  │ [Configure] [Monitor]    │  │ Jira Integration: ✅     │  │ └─ Files: Synced    │     │
+│  └──────────────────────────┘  │ ├─ Projects: 12        │  │                     │     │
+│                                │ ├─ Tickets: 234 open   │  │ [Test Connection]   │     │
+│  ┌─── ANALYTICS PLATFORMS ──┐  │ └─ Sprint: Week 3/4    │  │ [Add Integration]   │     │
+│  │                          │  │                          │  └─────────────────────┘     │
+│  │ 📊 Data & Reporting     │  │ [Add Tool] [Configure]   │                               │
+│  │ ──────────────────────── │  └──────────────────────────┘  ┌─── ENTERPRISE SYSTEMS ──┐ │
+│  │ Google Analytics: ✅     │                                │                          │ │
+│  │ ├─ Sessions: 12.3K/day  │  ┌─── CONTENT MANAGEMENT ───┐  │ 🏢 Corporate Integration │ │
+│  │ ├─ Users: 3.4K unique   │  │                          │  │ ──────────────────────── │ │
+│  │ └─ Goals: 89.2% conv.   │  │ 📝 Content & Assets     │  │ Active Directory: ✅     │ │
+│  │                          │  │ ──────────────────────── │  │ ├─ Users: 2,456 synced  │ │
+│  │ Mixpanel Events: ✅      │  │ WordPress CMS: ✅ Live   │  │ ├─ Groups: 67 mapped    │ │
+│  │ ├─ Events: 45K/day      │  │ ├─ Posts: 234 published │  │ └─ Auth: SSO enabled    │ │
+│  │ ├─ Funnels: 12 tracked  │  │ ├─ Pages: 67 managed    │  │                          │ │
+│  │ └─ Retention: 78.3%     │  │ └─ Media: 1.2GB assets  │  │ Salesforce CRM: ✅       │ │
+│  │                          │  │                          │  │ ├─ Leads: 1,234 synced  │ │
+│  │ Power BI: ✅ Connected  │  │ Drupal Portal: ✅        │  │ ├─ Contacts: 5,678      │ │
+│  │ ├─ Dashboards: 23       │  │ ├─ Modules: 45 active   │  │ └─ Opportunities: 234   │ │
+│  │ ├─ Reports: 156 auto    │  │ ├─ Content: 567 items   │  │                          │ │
+│  │ └─ Refresh: Hourly      │  │ └─ Users: 890 members   │  │ SAP ERP: 🔄 Connecting  │ │
+│  │                          │  │                          │  │ ├─ Modules: HR, Finance │ │
+│  │ [View Reports] [Export]  │  │ Confluence Wiki: ✅      │  │ ├─ Status: Testing      │ │
+│  └──────────────────────────┘  │ ├─ Spaces: 23           │  │ └─ Go-live: Next week   │ │
+│                                │ ├─ Pages: 1,245        │  │                          │ │
+│  ┌─── API GATEWAY STATUS ───┐  │ └─ Edits: 234/week     │  │ [Configure SSO]          │ │
+│  │                          │  │                          │  │ [Test Endpoints]        │ │
+│  │ 🔌 External API Health  │  │ [Content Audit] [Backup] │  └──────────────────────────┘ │
+│  │ ──────────────────────── │  └──────────────────────────┘                               │
+│  │ Rate Limits:             │                                ┌─── MONITORING & ALERTS ──┐ │
+│  │ ├─ GitHub: 4.2K/5K      │  ┌─── CLOUD SERVICES ────────┐ │                          │ │
+│  │ ├─ Slack: 890/1K        │  │                          │ │ 🚨 Integration Health    │ │
+│  │ ├─ Google: 12K/15K      │  │ ☁️ Infrastructure APIs   │ │ ──────────────────────── │ │
+│  │ └─ OpenAI: 2.1K/3K      │  │ ──────────────────────── │ │ Failed Syncs (24h): 3   │ │
+│  │                          │  │ AWS Services: ✅         │ │ ├─ Canvas: 1 timeout    │ │
+│  │ Response Times:          │  │ ├─ EC2: 12 instances     │ │ ├─ GitHub: 2 rate limits│ │
+│  │ ├─ avg: 234ms           │  │ ├─ RDS: 2 databases      │ │ └─ Slack: 0 issues      │ │
+│  │ ├─ p95: 456ms           │  │ ├─ S3: 23 buckets        │ │                          │ │
+│  │ ├─ p99: 789ms           │  │ └─ CloudWatch: Active    │ │ API Errors (1h): 12     │ │
+│  │ └─ errors: 0.3%         │  │                          │ │ ├─ 4xx Errors: 8        │ │
+│  │                          │  │ Azure Cloud: ✅          │ │ ├─ 5xx Errors: 4        │ │
+│  │ Security:                │  │ ├─ VMs: 8 running        │ │ └─ Timeouts: 0          │ │
+│  │ ├─ OAuth Tokens: Valid  │  │ ├─ Storage: 234GB used   │ │                          │ │
+│  │ ├─ SSL Certs: ✅ Good   │  │ └─ Monitor: Active       │ │ Webhook Deliveries:     │ │
+│  │ ├─ API Keys: Rotated    │  │                          │ │ ├─ Success: 98.7%       │ │
+│  │ └─ Firewalls: Active    │  │ Google Cloud: ✅         │ │ ├─ Failed: 1.3%         │ │
+│  │                          │  │ ├─ Compute: 6 instances  │ │ └─ Retries: 34          │ │
+│  │ [View Logs] [Rotate Keys]│  │ ├─ Storage: 456GB used   │ │                          │ │
+│  └──────────────────────────┘  │ └─ Functions: 23 active  │ │ [Alert Rules] [History]  │ │
+│                                │                          │ │ [Escalation] [Silence]  │ │
+│                                │ [Cost Analysis] [Optimize]│ └──────────────────────────┘ │
+│                                └──────────────────────────┘                               │
+└─────────────────────────────────────────────────────────────────────────────────────────┘
+```
+
+### External Integration Implementation
+
+```typescript
+interface ExternalIntegration {
+  id: string;
+  name: string;
+  type: IntegrationType;
+  status: 'active' | 'inactive' | 'error' | 'syncing';
+  provider: string;
+  endpoints: APIEndpoint[];
+  authentication: AuthenticationConfig;
+  syncSchedule: SyncSchedule;
+  dataMapping: DataMapping[];
+  metrics: IntegrationMetrics;
+  lastSync: Date;
+  errorCount: number;
+}
+
+interface IntegrationType {
+  category: 'learning' | 'development' | 'communication' | 'analytics' | 'enterprise' | 'cloud';
+  subtype: string;
+  capabilities: string[];
+  dataTypes: string[];
+}
+
+class ExternalIntegrationManager {
+  private integrations: Map<string, ExternalIntegration> = new Map();
+  private apiGateway: APIGateway;
+  private authManager: AuthenticationManager;
+  private syncEngine: SyncEngine;
+  private monitoringService: MonitoringService;
+  
+  async registerIntegration(config: IntegrationConfig): Promise<ExternalIntegration> {
+    // Validate integration configuration
+    const validation = await this.validateIntegrationConfig(config);
+    if (!validation.isValid) {
+      throw new Error(`Invalid integration config: ${validation.errors.join(', ')}`);
+    }
+    
+    // Test connectivity
+    const connectivityTest = await this.testConnectivity(config);
+    if (!connectivityTest.success) {
+      throw new Error(`Connectivity test failed: ${connectivityTest.error}`);
+    }
+    
+    // Setup authentication
+    const auth = await this.authManager.setupAuthentication(config.authentication);
+    
+    // Configure data mapping
+    const dataMapping = await this.configureDataMapping(config.dataMapping);
+    
+    // Create integration instance
+    const integration: ExternalIntegration = {
+      id: generateIntegrationId(),
+      name: config.name,
+      type: config.type,
+      status: 'active',
+      provider: config.provider,
+      endpoints: config.endpoints,
+      authentication: auth,
+      syncSchedule: config.syncSchedule,
+      dataMapping: dataMapping,
+      metrics: this.initializeMetrics(),
+      lastSync: new Date(),
+      errorCount: 0
+    };
+    
+    // Register with API gateway
+    await this.apiGateway.registerEndpoints(integration.endpoints);
+    
+    // Start monitoring
+    this.monitoringService.startMonitoring(integration.id);
+    
+    // Store integration
+    this.integrations.set(integration.id, integration);
+    
+    console.log(`🔗 Integration "${integration.name}" registered successfully`);
+    return integration;
+  }
+  
+  async synchronizeData(integrationId: string, dataType?: string): Promise<SyncResult> {
+    const integration = this.integrations.get(integrationId);
+    if (!integration) {
+      throw new Error(`Integration ${integrationId} not found`);
+    }
+    
+    const syncResult: SyncResult = {
+      integrationId,
+      startTime: new Date(),
+      dataType: dataType || 'all',
+      recordsProcessed: 0,
+      recordsSuccess: 0,
+      recordsError: 0,
+      errors: [],
+      status: 'running'
+    };
+    
+    try {
+      // Pre-sync validation
+      await this.validateSyncPreconditions(integration);
+      
+      // Determine data types to sync
+      const dataTypesToSync = dataType ? [dataType] : integration.dataMapping.map(m => m.sourceType);
+      
+      for (const type of dataTypesToSync) {
+        const typeResult = await this.syncDataType(integration, type);
+        
+        syncResult.recordsProcessed += typeResult.recordsProcessed;
+        syncResult.recordsSuccess += typeResult.recordsSuccess;
+        syncResult.recordsError += typeResult.recordsError;
+        syncResult.errors.push(...typeResult.errors);
+      }
+      
+      // Update integration metrics
+      await this.updateIntegrationMetrics(integration, syncResult);
+      
+      syncResult.endTime = new Date();
+      syncResult.status = syncResult.recordsError > 0 ? 'partial_success' : 'success';
+      
+    } catch (error) {
+      syncResult.endTime = new Date();
+      syncResult.status = 'failed';
+      syncResult.errors.push({
+        type: 'sync_failure',
+        message: error.message,
+        timestamp: new Date()
+      });
+      
+      // Update error count
+      integration.errorCount++;
+      if (integration.errorCount > 5) {
+        integration.status = 'error';
+      }
+    }
+    
+    // Update last sync time
+    integration.lastSync = new Date();
+    
+    return syncResult;
+  }
+  
+  async handleWebhookEvent(
+    integrationId: string, 
+    webhookData: WebhookPayload
+  ): Promise<WebhookResponse> {
+    const integration = this.integrations.get(integrationId);
+    if (!integration) {
+      return {
+        status: 'error',
+        message: `Integration ${integrationId} not found`
+      };
+    }
+    
+    try {
+      // Validate webhook signature
+      const signatureValid = await this.validateWebhookSignature(
+        webhookData,
+        integration.authentication.webhookSecret
+      );
+      
+      if (!signatureValid) {
+        return {
+          status: 'error',
+          message: 'Invalid webhook signature'
+        };
+      }
+      
+      // Process webhook event
+      const eventType = this.determineEventType(webhookData);
+      const processingResult = await this.processWebhookEvent(
+        integration,
+        eventType,
+        webhookData
+      );
+      
+      // Update metrics
+      await this.updateWebhookMetrics(integration, eventType, processingResult);
+      
+      return {
+        status: 'success',
+        message: 'Webhook processed successfully',
+        data: processingResult
+      };
+      
+    } catch (error) {
+      await this.logWebhookError(integration, webhookData, error);
+      
+      return {
+        status: 'error',
+        message: error.message
+      };
+    }
+  }
+  
+  async monitorIntegrationHealth(): Promise<IntegrationHealthReport> {
+    const healthReport: IntegrationHealthReport = {
+      timestamp: new Date(),
+      totalIntegrations: this.integrations.size,
+      healthyIntegrations: 0,
+      degradedIntegrations: 0,
+      failedIntegrations: 0,
+      issues: [],
+      recommendations: []
+    };
+    
+    for (const integration of this.integrations.values()) {
+      const health = await this.assessIntegrationHealth(integration);
+      
+      switch (health.status) {
+        case 'healthy':
+          healthReport.healthyIntegrations++;
+          break;
+        case 'degraded':
+          healthReport.degradedIntegrations++;
+          healthReport.issues.push(...health.issues);
+          break;
+        case 'failed':
+          healthReport.failedIntegrations++;
+          healthReport.issues.push(...health.issues);
+          break;
+      }
+      
+      healthReport.recommendations.push(...health.recommendations);
+    }
+    
+    return healthReport;
+  }
+}
+
+// Learning Platform Integration Example
+class CourseraLTIIntegration extends BaseIntegration {
+  async syncStudentProgress(): Promise<SyncResult> {
+    const students = await this.fetchCourseraStudents();
+    const syncResult = this.initializeSyncResult();
+    
+    for (const student of students) {
+      try {
+        // Map Coursera student data to myMCP format
+        const mappedData = this.mapStudentData(student);
+        
+        // Update student progress in myMCP
+        await this.updatePlayerProgress(mappedData);
+        
+        syncResult.recordsSuccess++;
+      } catch (error) {
+        syncResult.recordsError++;
+        syncResult.errors.push({
+          studentId: student.id,
+          error: error.message
+        });
+      }
+      
+      syncResult.recordsProcessed++;
+    }
+    
+    return syncResult;
+  }
+  
+  private mapStudentData(courseraStudent: any): PlayerProgress {
+    return {
+      playerId: this.generatePlayerIdFromEmail(courseraStudent.email),
+      courseProgress: {
+        courseId: courseraStudent.courseId,
+        completionRate: courseraStudent.progress,
+        lastActivity: new Date(courseraStudent.lastAccess),
+        assignmentsCompleted: courseraStudent.assignments.filter(a => a.completed).length,
+        quizzesCompleted: courseraStudent.quizzes.filter(q => q.completed).length,
+        grade: courseraStudent.currentGrade
+      },
+      learningMetrics: {
+        timeSpent: courseraStudent.totalTimeMinutes,
+        engagementScore: this.calculateEngagementScore(courseraStudent),
+        difficultyPreference: this.inferDifficultyPreference(courseraStudent.performance)
+      }
+    };
+  }
+}
+
+// GitHub Integration Example
+class GitHubIntegration extends BaseIntegration {
+  async syncRepositoryActivity(): Promise<SyncResult> {
+    const repos = await this.fetchTrackedRepositories();
+    const syncResult = this.initializeSyncResult();
+    
+    for (const repo of repos) {
+      try {
+        // Fetch recent commits and PRs
+        const commits = await this.githubClient.getCommits(repo.name, { since: this.getLastSyncTime() });
+        const pullRequests = await this.githubClient.getPullRequests(repo.name, { state: 'all' });
+        
+        // Map to skill development activities
+        const activities = this.mapGitHubActivities(commits, pullRequests);
+        
+        // Update player skill progress
+        await this.updateSkillProgress(activities);
+        
+        syncResult.recordsSuccess += activities.length;
+      } catch (error) {
+        syncResult.recordsError++;
+        syncResult.errors.push({
+          repository: repo.name,
+          error: error.message
+        });
+      }
+      
+      syncResult.recordsProcessed++;
+    }
+    
+    return syncResult;
+  }
+  
+  private mapGitHubActivities(commits: any[], pullRequests: any[]): SkillActivity[] {
+    const activities: SkillActivity[] = [];
+    
+    // Map commits to skill activities
+    commits.forEach(commit => {
+      const skills = this.inferSkillsFromCommit(commit);
+      activities.push({
+        type: 'code_contribution',
+        playerId: this.mapGitHubUserToPlayer(commit.author.login),
+        skills: skills,
+        timestamp: new Date(commit.commit.author.date),
+        metadata: {
+          repository: commit.repository.name,
+          sha: commit.sha,
+          message: commit.commit.message
+        }
+      });
+    });
+    
+    // Map pull requests to collaboration skills
+    pullRequests.forEach(pr => {
+      activities.push({
+        type: 'collaboration',
+        playerId: this.mapGitHubUserToPlayer(pr.user.login),
+        skills: ['code_review', 'team_collaboration', 'documentation'],
+        timestamp: new Date(pr.created_at),
+        metadata: {
+          repository: pr.base.repo.name,
+          prNumber: pr.number,
+          title: pr.title,
+          state: pr.state
+        }
+      });
+    });
+    
+    return activities;
+  }
+}
+
+const ExternalIntegrationHub: React.FC = () => {
+  const { 
+    integrations, 
+    apiGateway, 
+    monitoring, 
+    alerts 
+  } = useExternalIntegrations();
+  
+  const [selectedCategory, setSelectedCategory] = useState<IntegrationCategory>('all');
+  const [syncStatus, setSyncStatus] = useState<SyncStatus>('idle');
+  
+  return (
+    <div className="external-integration-hub">
+      <DashboardHeader 
+        title="Ecosystem Connector"
+        subtitle="External Integration Management Hub"
+        actions={[
+          { label: 'Add Integration', icon: '➕', onClick: openIntegrationWizard },
+          { label: 'Sync All', icon: '🔄', onClick: handleSyncAll },
+          { label: 'Health Check', icon: '🏥', onClick: performHealthCheck }
+        ]}
+      />
+      
+      <div className="integration-hub-grid">
+        <LearningPlatformsPanel 
+          integrations={integrations.filter(i => i.type.category === 'learning')}
+          onTestConnection={handleConnectionTest}
+          onConfigure={handleIntegrationConfig}
+        />
+        
+        <DevelopmentToolsPanel 
+          integrations={integrations.filter(i => i.type.category === 'development')}
+          onAddTool={handleToolAddition}
+          onConfigure={handleToolConfiguration}
+        />
+        
+        <CommunicationPanel 
+          integrations={integrations.filter(i => i.type.category === 'communication')}
+          onTestConnection={handleConnectionTest}
+          onAddIntegration={handleIntegrationAddition}
+        />
+        
+        <AnalyticsPlatformsPanel 
+          integrations={integrations.filter(i => i.type.category === 'analytics')}
+          metrics={getAnalyticsMetrics()}
+          onViewReports={handleReportViewing}
+        />
+        
+        <ContentManagementPanel 
+          integrations={integrations.filter(i => i.type.category === 'content')}
+          onContentAudit={handleContentAudit}
+          onBackup={handleContentBackup}
+        />
+        
+        <EnterpriseSystemsPanel 
+          integrations={integrations.filter(i => i.type.category === 'enterprise')}
+          onConfigureSSO={handleSSOConfiguration}
+          onTestEndpoints={handleEndpointTesting}
+        />
+        
+        <CloudServicesPanel 
+          integrations={integrations.filter(i => i.type.category === 'cloud')}
+          onCostAnalysis={handleCostAnalysis}
+          onOptimize={handleOptimization}
+        />
+        
+        <APIGatewayStatusPanel 
+          gateway={apiGateway}
+          rateLimits={getRateLimits()}
+          responseTimes={getResponseTimes()}
+          onRotateKeys={handleKeyRotation}
+        />
+        
+        <MonitoringAlertsPanel 
+          monitoring={monitoring}
+          alerts={alerts}
+          onAlertRule={handleAlertRuleConfig}
+          onEscalation={handleAlertEscalation}
+        />
+      </div>
+    </div>
+  );
+};
+```
+
+---
+
+## Cross-Dashboard Analytics and Insights
+
+### Unified Analytics Architecture
+
+```mermaid
+graph TB
+    subgraph "Data Collection Layer"
+        A[Player Interactions] --> E[Analytics Engine]
+        B[NPC Conversations] --> E
+        C[System Metrics] --> E
+        D[External APIs] --> E
+    end
+    
+    subgraph "Processing Layer"
+        E --> F[Real-time Processing]
+        E --> G[Batch Processing]
+        E --> H[ML Pipeline]
+        E --> I[Alert Engine]
+    end
+    
+    subgraph "Dashboard Distribution"
+        F --> J[Player Dashboard]
+        G --> K[Game Master Interface]
+        H --> L[NPC Management]
+        I --> M[System Admin Panel]
+        F --> N[Integration Hub]
+    end
+    
+    subgraph "Cross-Dashboard Features"
+        O[Unified Search] --> P[All Dashboards]
+        Q[Global Notifications] --> P
+        R[Role-Based Views] --> P
+        S[Export/Import] --> P
+    end
+    
+    style E fill:#e3f2fd
+    style F fill:#f3e5f5
+    style P fill:#e8f5e8
+```
+
+### Comprehensive Insights Dashboard
+
+```typescript
+interface UnifiedAnalytics {
+  systemOverview: {
+    totalUsers: number;
+    activeUsers: number;
+    systemHealth: 'healthy' | 'degraded' | 'critical';
+    uptime: number;
+    performance: PerformanceMetrics;
+  };
+  
+  learningAnalytics: {
+    conceptMastery: ConceptMasteryReport[];
+    engagementTrends: EngagementTrend[];
+    skillProgression: SkillProgressionReport[];
+    difficultyAnalysis: DifficultyAnalysis;
+  };
+  
+  operationalMetrics: {
+    npcPerformance: NPCPerformanceReport[];
+    questEffectiveness: QuestEffectivenessReport[];
+    systemUtilization: SystemUtilizationReport;
+    integrationHealth: IntegrationHealthReport;
+  };
+  
+  predictiveInsights: {
+    userRetention: RetentionPrediction[];
+    capacityForecasting: CapacityForecast;
+    riskAssessment: RiskAssessment[];
+    opportunityIdentification: OpportunityReport[];
+  };
+}
+
+class CrossDashboardAnalytics {
+  async generateUnifiedInsights(timeframe: string): Promise<UnifiedAnalytics> {
+    const [
+      systemData,
+      learningData,
+      operationalData,
+      predictiveData
+    ] = await Promise.all([
+      this.collectSystemOverviewData(timeframe),
+      this.collectLearningAnalyticsData(timeframe),
+      this.collectOperationalMetricsData(timeframe),
+      this.generatePredictiveInsights(timeframe)
+    ]);
+    
+    return {
+      systemOverview: systemData,
+      learningAnalytics: learningData,
+      operationalMetrics: operationalData,
+      predictiveInsights: predictiveData
+    };
+  }
+  
+  async detectCrossSystemPatterns(): Promise<PatternInsight[]> {
+    const patterns: PatternInsight[] = [];
+    
+    // Correlation between system performance and learning outcomes
+    const performanceLearningCorrelation = await this.analyzePerformanceLearningCorrelation();
+    if (performanceLearningCorrelation.significance > 0.7) {
+      patterns.push({
+        type: 'performance_learning_correlation',
+        description: 'System performance directly impacts learning outcomes',
+        confidence: performanceLearningCorrelation.significance,
+        recommendation: 'Prioritize system optimization during peak learning hours',
+        actionable: true
+      });
+    }
+    
+    // NPC effectiveness patterns
+    const npcEffectivenessPattern = await this.analyzeNPCEffectivenessPatterns();
+    patterns.push(...npcEffectivenessPattern);
+    
+    // Integration usage patterns
+    const integrationUsagePattern = await this.analyzeIntegrationUsagePatterns();
+    patterns.push(...integrationUsagePattern);
+    
+    return patterns;
+  }
+}
