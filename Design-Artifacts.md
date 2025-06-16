@@ -18,6 +18,11 @@
 # Quest 3 - Cryptomancer\'s Seal
 ![image](https://github.com/user-attachments/assets/1cef21ee-1383-4956-981b-3e965676c9bb)
 
+# Cryptomancer\'s Seal Sequence Diagarm (HMAC Interceptor / Verification Service / AWS Lambda)
+![image](https://github.com/user-attachments/assets/562f6980-04f9-47cc-8454-458cdd7736d1)
+![image](https://github.com/user-attachments/assets/562f6980-04f9-47cc-8454-458cdd7736d1)
+
+
 # Quest 4 - Summoning the Transient Token
 ![image](https://github.com/user-attachments/assets/ba3796f5-935b-4bee-9077-0a39e5913b44)
 
